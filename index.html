@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logistique</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--top:#0c3152;--bg:#0b1a26;--card:#0f2433;--tx:#eef4f7;--mu:#8fa6b5;--ln:#1e3a4d;--ac:#3cc4d4;--pu:#7b35c4;--g:#3cc47a;--o:#f0a23c;--r:#e8505b;color-scheme:dark;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.45 Lexend,"Segoe UI",Arial,sans-serif}
+header{background:#fff;color:var(--top);border-top:calc(14px + env(safe-area-inset-top,0px)) solid var(--top);padding:14px 16px}
+header .in{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--top);border-left:4px solid var(--top);padding-left:10px}
+header p{margin:2px 0 0 14px;color:#5a7385;font-size:13px;font-style:italic}
+main{max-width:760px;margin:auto;padding:18px 14px 30px}
+.c{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
+h3{margin:0 0 10px;font-size:17px;font-weight:600;color:var(--ac)}.mu{color:var(--mu);font-size:13px}
+button{background:var(--ac);color:#06202b;border:2px solid var(--ac);border-radius:12px;padding:8px 14px;font:500 14px Lexend,sans-serif;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.3;cursor:default}
+button.s{background:transparent;color:var(--ac)}button.x{background:transparent;color:var(--r);border-color:var(--r)}
+button.gh{background:#fff;color:var(--ac);border-color:var(--ac)}
+input{width:100%;padding:11px;border:2px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;outline:none}input:focus{border-color:var(--ac)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.big{text-align:left;padding:20px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-left:8px solid var(--pu)}
+.big .ic{display:none}.big b{display:block;font-size:20px;font-weight:600;color:var(--ac);margin-bottom:4px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0 11px 12px;border-left:4px solid var(--pu);margin:8px 0;border-radius:2px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.f>*{flex:1;min-width:120px}
+.b{padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;color:#fff;border-radius:2px;border:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;justify-content:center;flex-wrap:wrap}.tabs button{background:transparent;color:var(--ac)}.tabs button.on{background:var(--ac);color:#06202b}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pu);color:#fff;padding:10px 18px;border-radius:4px;font-weight:500;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+</style>
+</head><body>
+<header><div class="in"><div><h1>Magasin</h1><p id="sub"></p></div><div id="hb"></div></div></header>
+<main id="v"></main><div id="toast"></div>
+<script>
+let D={people:[],items:[],loans:[]},S='home',sel=null,AT='stock',PW='';
+const $=id=>document.getElementById(id),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=p=>p.prenom+' '+p.nom,left=i=>i.total-D.loans.filter(l=>l.item===i.id).length;
+function badge(i){const r=left(i);if(r<=0)return'<span class="b" style="background:var(--r)">Hors stock</span>';const c=r<=2?'--r':r<=5?'--o':'--g';return`<span class="b" style="background:var(${c})">${r} / ${i.total}</span>`}
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),2500)}
+async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-admin':PW},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return j}
+async function load(){try{D=await api('/api/data')}catch(x){toast('Serveur injoignable')}render()}
+async function act(fn,msg){try{await fn();if(msg)toast(msg);await load()}catch(x){toast(x.message)}}
+function go(s){S=s;sel=null;if(s==='home')PW='';load()}
+function render(){const v=$('v');
+ $('hb').innerHTML=S==='home'?'':'<button class="gh" onclick="go(\'home\')">Quitter</button>';
+ $('sub').textContent={home:'Bienvenue',ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:'Connexion magasinier',adm:'Espace magasinier'}[S];
+ if(S==='home'){v.innerHTML=`<div class="home"><button class="big" onclick="go('ulog')"><b>Utilisateur</b><span class="mu">Connexion avec ton nom ou prénom pour emprunter ou rendre</span></button><button class="big" onclick="go('alog')"><b>Magasinier</b><span class="mu">Gestion du stock, des personnes et des emprunts</span></button></div>`;return}
+ if(S==='ulog'){v.innerHTML=`<div class="c"><h3>Qui es-tu ?</h3><input id="q" placeholder="Tape ton nom ou prénom…" oninput="find()"><div id="res"></div></div>`;$('q').focus();return}
+ if(S==='alog'){v.innerHTML=`<div class="c"><h3>Mot de passe magasinier</h3><div class="f"><input id="pw" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')alog()"><button onclick="alog()">Connexion</button></div></div>`;$('pw').focus();return}
+ if(S==='user'){const p=D.people.find(x=>x.id===sel);if(!p)return go('home');const mine=D.loans.filter(l=>l.p===sel);
+  v.innerHTML=`<div class="c"><h3>${e(nm(p))} <span class="mu">· ${e(p.classe)}</span></h3><b>Ce que tu as :</b>${mine.length?mine.map(l=>{const i=D.items.find(x=>x.id===l.item);return`<div class="row"><span>${e(i?i.nom:'?')}<br><span class="mu">depuis le ${e(l.d)}</span></span><button onclick="give('${l.id}')">Rendre</button></div>`}).join(''):'<p class="mu">Rien en ce moment.</p>'}</div>
+  <div class="c"><h3>Prendre un objet</h3>${D.items.map(i=>`<div class="row"><span>${e(i.nom)}</span><span>${badge(i)} <button ${left(i)<=0?'disabled':''} onclick="take('${i.id}')">Prendre</button></span></div>`).join('')||'<p class="mu">Aucun objet.</p>'}</div>`;return}
+ const tabs=[['stock','Stock'],['loans','Emprunts'],['people','Personnes'],['items','Objets'],['set','Réglages']];
+ let h=`<div class="tabs">${tabs.map(([k,l])=>`<button class="${AT===k?'on':''}" onclick="AT='${k}';render()">${l}</button>`).join('')}</div><div class="c">`;
+ if(AT==='stock')h+=`<h3>Stock</h3>`+(D.items.map(i=>`<div class="row"><span>${e(i.nom)}</span>${badge(i)}</div>`).join('')||'<p class="mu">Aucun objet.</p>');
+ if(AT==='loans')h+=`<h3>Emprunts en cours</h3>`+(D.loans.map(l=>{const p=D.people.find(x=>x.id===l.p),i=D.items.find(x=>x.id===l.item);return`<div class="row"><span>${e(p?nm(p):'?')} <span class="mu">${e(p?p.classe:'')}</span><br>${e(i?i.nom:'?')} <span class="mu">· ${e(l.d)}</span></span><button class="s" onclick="give('${l.id}')">Rendu</button></div>`}).join('')||'<p class="mu">Aucun emprunt.</p>');
+ if(AT==='people')h+=`<h3>Personnes</h3><div class="f"><input id="pn" placeholder="Prénom"><input id="nn" placeholder="Nom"><input id="cl" placeholder="Classe"><button onclick="addP()">Ajouter</button></div>`+D.people.map(p=>`<div class="row"><span>${e(nm(p))} <span class="mu">${e(p.classe)}</span></span><button class="x" onclick="delP('${p.id}')">Supprimer</button></div>`).join('');
+ if(AT==='items')h+=`<h3>Objets / outils</h3><div class="f"><input id="on" placeholder="Nom de l’objet"><input id="oq" type="number" min="1" placeholder="Quantité"><button onclick="addI()">Ajouter</button></div>`+D.items.map(i=>`<div class="row"><span>${e(i.nom)} ${badge(i)}</span><span><button class="s" onclick="qty('${i.id}',1)">+</button> <button class="s" onclick="qty('${i.id}',-1)">−</button> <button class="x" onclick="delI('${i.id}')">✕</button></span></div>`).join('');
+ if(AT==='set')h+=`<h3>Changer le mot de passe</h3><div class="f"><input id="np" type="password" placeholder="Nouveau mot de passe"><button onclick="setPw()">Enregistrer</button></div>`;
+ v.innerHTML=h+'</div>'}
+function find(){const q=$('q').value.trim().toLowerCase();$('res').innerHTML=q?D.people.filter(p=>(nm(p)+' '+p.nom).toLowerCase().includes(q)).map(p=>`<div class="row"><span>${e(nm(p))} <span class="mu">${e(p.classe)}</span></span><button onclick="sel='${p.id}';S='user';render()">C’est moi</button></div>`).join('')||'<p class="mu">Personne trouvée.</p>':''}
+async function alog(){const pw=$('pw').value;const r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';load()}else toast('Mot de passe incorrect')}
+const take=id=>act(()=>api('/api/take','POST',{p:sel,item:id}),'Objet pris : '+D.items.find(x=>x.id===id).nom);
+const give=id=>{const l=D.loans.find(x=>x.id===id),i=D.items.find(x=>x.id===l.item);act(()=>api('/api/return','POST',{id}),'Objet remis : '+(i?i.nom:''))};
+const addP=()=>act(()=>api('/api/people','POST',{prenom:$('pn').value,nom:$('nn').value,classe:$('cl').value}));
+const delP=id=>act(()=>api('/api/people/'+id,'DELETE'));
+const addI=()=>act(()=>api('/api/items','POST',{nom:$('on').value,total:$('oq').value}));
+const qty=(id,d)=>act(()=>api('/api/items/'+id,'PATCH',{delta:d}));
+const delI=id=>act(()=>api('/api/items/'+id,'DELETE'));
+const setPw=()=>{const n=$('np').value.trim();act(async()=>{await api('/api/password','POST',{pw:n});PW=n},'Mot de passe changé')};
+load();
+</script></body></html>
