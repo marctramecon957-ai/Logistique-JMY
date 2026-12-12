@@ -69,3 +69,4 @@ const delI=id=>act(()=>api('/api/items/'+id,'DELETE'));
 const setPw=()=>{const n=$('np').value.trim();act(async()=>{await api('/api/password','POST',{pw:n});PW=n},'Mot de passe changé')};
 load();
 </script></body></html>
+
