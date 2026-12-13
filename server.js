@@ -6,65 +6,81 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DIR, 'db.json');
 fs.mkdirSync(DIR, { recursive: true });
-let D = { people: [], items: [], loans: [], pw: null };
+let D = { people: [], items: [], loans: [], log: [], pw: null };
 try { D = { ...D, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(FILE, JSON.stringify(D, null, 2));
 
 const PW = () => D.pw || process.env.ADMIN_PASSWORD || '1234';
 const uid = () => crypto.randomUUID().slice(0, 8);
-const left = i => i.total - D.loans.filter(l => l.item === i.id).length;
-const admin = (req, res, next) => req.get('x-admin') === PW() ? next() : res.status(401).json({ error: 'Mot de passe incorrect' });
 const txt = v => String(v ?? '').trim().slice(0, 60);
+const left = i => i.total - D.loans.filter(l => l.item === i.id).length;
+const nm = p => p ? `${p.prenom} ${p.nom}`.trim() : '?';
+const log = m => { D.log.unshift({ t: Date.now(), m }); D.log = D.log.slice(0, 150); };
+const isAdmin = req => req.get('x-admin') === PW();
+const admin = (req, res, next) => isAdmin(req) ? next() : res.status(401).json({ error: 'Mot de passe incorrect' });
 
 // Public
-app.get('/api/data', (req, res) => res.json({ people: D.people, items: D.items, loans: D.loans }));
+app.get('/api/data', (req, res) => res.json({
+  people: D.people, items: D.items, loans: D.loans, log: isAdmin(req) ? D.log : []
+}));
 app.post('/api/login', (req, res) => res.json({ ok: req.body.pw === PW() }));
 
 app.post('/api/take', (req, res) => {
-  const { p, item } = req.body, i = D.items.find(x => x.id === item);
-  if (!i || !D.people.some(x => x.id === p)) return res.status(404).json({ error: 'Introuvable' });
+  const { p, item } = req.body, i = D.items.find(x => x.id === item), who = D.people.find(x => x.id === p);
+  if (!i || !who) return res.status(404).json({ error: 'Introuvable' });
   if (left(i) <= 0) return res.status(400).json({ error: 'Hors stock' });
-  D.loans.push({ id: uid(), p, item, d: new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }) });
-  save(); res.json({ ok: true });
+  D.loans.push({ id: uid(), p, item, t: Date.now(), d: new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }) });
+  log(`${nm(who)} a pris ${i.nom}`); save(); res.json({ ok: true });
 });
 
 app.post('/api/return', (req, res) => {
-  const n = D.loans.length;
-  D.loans = D.loans.filter(l => l.id !== req.body.id);
-  if (D.loans.length === n) return res.status(404).json({ error: 'Emprunt introuvable' });
+  const l = D.loans.find(x => x.id === req.body.id);
+  if (!l) return res.status(404).json({ error: 'Emprunt introuvable' });
+  D.loans = D.loans.filter(x => x.id !== l.id);
+  log(`${nm(D.people.find(x => x.id === l.p))} a rendu ${D.items.find(x => x.id === l.item)?.nom || 'objet'}`);
   save(); res.json({ ok: true });
 });
 
 // Magasinier
 app.post('/api/people', admin, (req, res) => {
-  const p = { id: uid(), prenom: txt(req.body.prenom), nom: txt(req.body.nom), classe: txt(req.body.classe) };
+  const p = { id: uid(), role: req.body.role === 'prof' ? 'prof' : 'eleve', prenom: txt(req.body.prenom), nom: txt(req.body.nom).toUpperCase(), classe: txt(req.body.classe).toUpperCase() };
   if (!p.prenom && !p.nom) return res.status(400).json({ error: 'Nom ou prénom requis' });
-  D.people.push(p); save(); res.json(p);
+  D.people.push(p); log(`Ajout de ${nm(p)}`); save(); res.json(p);
 });
 app.delete('/api/people/:id', admin, (req, res) => {
-  D.people = D.people.filter(p => p.id !== req.params.id);
+  const p = D.people.find(x => x.id === req.params.id);
+  D.people = D.people.filter(x => x.id !== req.params.id);
   D.loans = D.loans.filter(l => l.p !== req.params.id);
+  if (p) log(`Suppression de ${nm(p)}`);
   save(); res.json({ ok: true });
 });
 app.post('/api/items', admin, (req, res) => {
   const i = { id: uid(), nom: txt(req.body.nom), total: Math.max(1, parseInt(req.body.total) || 1) };
   if (!i.nom) return res.status(400).json({ error: 'Nom requis' });
-  D.items.push(i); save(); res.json(i);
+  D.items.push(i); log(`Ajout de ${i.total} × ${i.nom}`); save(); res.json(i);
 });
 app.patch('/api/items/:id', admin, (req, res) => {
   const i = D.items.find(x => x.id === req.params.id);
   if (!i) return res.status(404).json({ error: 'Introuvable' });
-  i.total = Math.max(1, i.total + (parseInt(req.body.delta) || 0));
-  save(); res.json(i);
+  const t = i.total + (parseInt(req.body.delta) || 0);
+  if (t < 1 || t < i.total - left(i)) return res.status(400).json({ error: 'Impossible : objets empruntés' });
+  i.total = t; save(); res.json(i);
 });
 app.delete('/api/items/:id', admin, (req, res) => {
+  const i = D.items.find(x => x.id === req.params.id);
   if (D.loans.some(l => l.item === req.params.id)) return res.status(400).json({ error: 'Objet encore emprunté' });
-  D.items = D.items.filter(i => i.id !== req.params.id); save(); res.json({ ok: true });
+  D.items = D.items.filter(x => x.id !== req.params.id);
+  if (i) log(`Suppression de ${i.nom}`);
+  save(); res.json({ ok: true });
 });
 app.post('/api/password', admin, (req, res) => {
   const n = String(req.body.pw || '').trim();
   if (n.length < 4) return res.status(400).json({ error: '4 caractères minimum' });
   D.pw = n; save(); res.json({ ok: true });
+});
+app.post('/api/reset', admin, (req, res) => {
+  if (req.body.what === 'all') { D.people = []; D.items = []; D.loans = []; }
+  D.log = []; save(); res.json({ ok: true });
 });
 
 const PORT = process.env.PORT || 3000;

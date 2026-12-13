@@ -1,6 +1,6 @@
 # Logistique
 
-Prêt de matériel : connexion utilisateur (nom/prénom) ou magasinier (mot de passe).
+Prêt de matériel pour le lycée : espace utilisateur (nom/prénom) et espace magasinier (mot de passe) avec élèves, profs, stock, retards et historique.
 
 ## Local
 ```

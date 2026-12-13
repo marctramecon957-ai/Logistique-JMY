@@ -1,72 +1,118 @@
-<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Logistique</title>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
-:root{--top:#0c3152;--bg:#0b1a26;--card:#0f2433;--tx:#eef4f7;--mu:#8fa6b5;--ln:#1e3a4d;--ac:#3cc4d4;--pu:#7b35c4;--g:#3cc47a;--o:#f0a23c;--r:#e8505b;color-scheme:dark;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.45 Lexend,"Segoe UI",Arial,sans-serif}
-header{background:#fff;color:var(--top);border-top:calc(14px + env(safe-area-inset-top,0px)) solid var(--top);padding:14px 16px}
-header .in{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:22px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--top);border-left:4px solid var(--top);padding-left:10px}
-header p{margin:2px 0 0 14px;color:#5a7385;font-size:13px;font-style:italic}
-main{max-width:760px;margin:auto;padding:18px 14px 30px}
-.c{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:14px}
-h3{margin:0 0 10px;font-size:17px;font-weight:600;color:var(--ac)}.mu{color:var(--mu);font-size:13px}
-button{background:var(--ac);color:#06202b;border:2px solid var(--ac);border-radius:12px;padding:8px 14px;font:500 14px Lexend,sans-serif;cursor:pointer;transition:.15s}
-button:hover{filter:brightness(1.1)}button:disabled{opacity:.3;cursor:default}
-button.s{background:transparent;color:var(--ac)}button.x{background:transparent;color:var(--r);border-color:var(--r)}
-button.gh{background:#fff;color:var(--ac);border-color:var(--ac)}
-input{width:100%;padding:11px;border:2px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;outline:none}input:focus{border-color:var(--ac)}
-.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.big{text-align:left;padding:20px;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-left:8px solid var(--pu)}
-.big .ic{display:none}.big b{display:block;font-size:20px;font-weight:600;color:var(--ac);margin-bottom:4px}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0 11px 12px;border-left:4px solid var(--pu);margin:8px 0;border-radius:2px}
-.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.f>*{flex:1;min-width:120px}
-.b{padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;color:#fff;border-radius:2px;border:0}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;justify-content:center;flex-wrap:wrap}.tabs button{background:transparent;color:var(--ac)}.tabs button.on{background:var(--ac);color:#06202b}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pu);color:#fff;padding:10px 18px;border-radius:4px;font-weight:500;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
-</style>
-</head><body>
-<header><div class="in"><div><h1>Magasin</h1><p id="sub"></p></div><div id="hb"></div></div></header>
-<main id="v"></main><div id="toast"></div>
+:root{--bg:#f2eadb;--card:#fbf6ea;--tx:#25211b;--mu:#7a705f;--ln:#25211b;--ac:#24513f;--ac2:#f2eadb;--te:#c8553d;--mu2:#e0a82e;--g:#3f7d4e;--o:#d98a1f;--r:#c8453a;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1914;--card:#24211a;--tx:#f0e8d6;--mu:#a39a86;--ln:#f0e8d6;--ac:#8fc9a5;--ac2:#1b1914;--te:#e8826a;--mu2:#e8b94a;--g:#6dbb84;--o:#e8a13a;--r:#ea6a5e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1914;--card:#24211a;--tx:#f0e8d6;--mu:#a39a86;--ln:#f0e8d6;--ac:#8fc9a5;--ac2:#1b1914;--te:#e8826a;--mu2:#e8b94a;--g:#6dbb84;--o:#e8a13a;--r:#ea6a5e;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:16px/1.5 "DM Sans",system-ui,sans-serif;background-image:radial-gradient(var(--ln) .6px,transparent .6px);background-size:22px 22px;background-position:0 0;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.93;pointer-events:none;z-index:-1}
+header{padding:calc(22px + env(safe-area-inset-top,0px)) 18px 8px}
+.in{max-width:820px;margin:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{margin:0;font:700 clamp(34px,8vw,52px)/1 Fraunces,serif;letter-spacing:-.03em;color:var(--ac)}
+h1::after{content:".";color:var(--te)}
+header p{margin:6px 0 0;font:italic 500 16px Fraunces,serif;color:var(--mu);animation:fade .6s .2s both}
+main{max-width:820px;margin:auto;padding:14px 16px 50px}
+main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}main>*:nth-child(2){animation-delay:.07s}main>*:nth-child(3){animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.92) rotate(-2deg)}}
+.c{background:var(--card);border:1.5px solid var(--ln);border-radius:6px 22px 6px 22px;padding:18px;margin-bottom:18px;box-shadow:5px 5px 0 var(--ln)}
+h3{margin:0 0 14px;font:700 22px Fraunces,serif;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mu{color:var(--mu);font-size:14px}
+button{background:var(--ac);color:var(--ac2);border:1.5px solid var(--ln);border-radius:99px;padding:9px 18px;font:700 14px "DM Sans",sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ln);transition:transform .12s,box-shadow .12s}
+button:hover{transform:translate(-1px,-2px);box-shadow:3px 4px 0 var(--ln)}button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ln)}
+button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:2px 2px 0 var(--ln)}
+.s{background:var(--card);color:var(--tx)}.x{background:var(--card);color:var(--r);border-color:var(--r);box-shadow:2px 2px 0 var(--r)}.gh{background:var(--mu2);color:#25211b}
+input{width:100%;padding:12px 16px;border:1.5px solid var(--ln);border-radius:99px;background:var(--bg);color:var(--tx);font:inherit;outline:none;transition:box-shadow .2s}input:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--mu2) 55%,transparent)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin:10px 0 26px}
+.big{text-align:left;padding:26px 24px 30px;background:var(--ac);color:var(--ac2);border-radius:6px 30px 6px 30px;box-shadow:7px 7px 0 var(--ln);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.big:nth-child(2){background:var(--te);color:#fff7ea;transform:rotate(1.2deg)}.big:nth-child(1){transform:rotate(-1deg)}
+.big:hover{transform:rotate(0) translateY(-5px);box-shadow:10px 12px 0 var(--ln)}.big:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ln)}
+.big b{display:block;font:700 30px Fraunces,serif;margin-bottom:6px;letter-spacing:-.02em}.big .mu{color:inherit;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-bottom:22px}
+.st{background:var(--card);border:1.5px solid var(--ln);border-radius:16px;padding:12px 16px;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.st:nth-child(2){animation-delay:.08s;transform:rotate(1deg)}.st:nth-child(3){animation-delay:.16s}.st:nth-child(4){animation-delay:.24s;transform:rotate(-1deg)}
+.st b{display:block;font:700 38px/1.1 Fraunces,serif}.st .mu{font-size:13px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1.5px dashed color-mix(in srgb,var(--ln) 35%,transparent);animation:rise .45s cubic-bezier(.2,.8,.2,1) both;transition:background .2s,padding .2s}
+.row:last-child{border:0}.row:hover{background:color-mix(in srgb,var(--mu2) 18%,transparent);padding-left:10px}
+.row:nth-child(2){animation-delay:.04s}.row:nth-child(3){animation-delay:.08s}.row:nth-child(4){animation-delay:.12s}.row:nth-child(5){animation-delay:.16s}.row:nth-child(n+6){animation-delay:.2s}
+.row.late{border-left:5px solid var(--r);padding-left:10px}.who{display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--mu2);color:#25211b;display:grid;place-items:center;font:700 15px Fraunces,serif;flex:none;border:1.5px solid var(--ln)}
+.f{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.f>*{flex:1;min-width:120px}
+.b{display:inline-block;padding:3px 12px;font:700 12px "DM Sans",sans-serif;white-space:nowrap;color:#fff;background:var(--c);border-radius:99px;border:1.5px solid var(--ln);transform:rotate(-2deg)}
+.bar{display:block;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ln) 14%,transparent);margin-top:6px;overflow:hidden;width:140px}.bar i{display:block;height:100%;border-radius:9px;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:0!important}}
+.hr{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.hr button{padding:7px 14px;font-size:13px}.c,.st,.row,input,button,body{transition:background-color .4s,color .4s,border-color .4s,transform .12s,box-shadow .12s}
+.tabs,.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;padding:3px 3px 8px}.tabs button,.chips button{background:var(--card);color:var(--tx);white-space:nowrap}.tabs .on,.chips .on{background:var(--ac);color:var(--ac2)}
+.chips button{padding:5px 14px;font-size:13px}.cls{margin:18px 0 2px;font:italic 500 17px Fraunces,serif;color:var(--te)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px) rotate(-1deg);background:var(--mu2);color:#25211b;border:1.5px solid var(--ln);box-shadow:4px 4px 0 var(--ln);padding:12px 22px;border-radius:99px;font-weight:700;opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:20}#toast.on{opacity:1;transform:translateX(-50%) rotate(-1deg)}
+#mo{position:fixed;inset:0;background:color-mix(in srgb,var(--tx) 45%,transparent);display:none;place-items:center;z-index:15;padding:16px}#mo.on{display:grid;animation:fade .2s}
+#mo .c{max-width:400px;width:100%;margin:0;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+</style></head><body>
+<header><div class="in"><div><h1>Magasin</h1><p id="sub"></p></div><div class="hr"><button class="s" id="th" onclick="tgl()"></button><span id="hb"></span></div></div></header>
+<main id="v"></main><div id="mo"></div><div id="toast"></div>
 <script>
-let D={people:[],items:[],loans:[]},S='home',sel=null,AT='stock',PW='';
-const $=id=>document.getElementById(id),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nm=p=>p.prenom+' '+p.nom,left=i=>i.total-D.loans.filter(l=>l.item===i.id).length;
-function badge(i){const r=left(i);if(r<=0)return'<span class="b" style="background:var(--r)">Hors stock</span>';const c=r<=2?'--r':r<=5?'--o':'--g';return`<span class="b" style="background:var(${c})">${r} / ${i.total}</span>`}
-function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),2500)}
+let D={people:[],items:[],loans:[],log:[]},S='home',sel=null,AT='stock',F='all',Q='',PW='';
+const $=id=>document.getElementById(id),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,9);
+const nm=p=>p.prenom+' '+p.nom,ini=p=>((p.prenom[0]||'')+(p.nom[0]||'')).toUpperCase();
+const left=i=>i.total-D.loans.filter(l=>l.item===i.id).length;
+const lvl=i=>{const r=left(i);return r<=0?'out':r<=2?'low':r<=5?'mid':'ok'};
+const days=l=>Math.floor((Date.now()-(l.t||Date.now()))/864e5),late=l=>days(l)>=7;
+const P=id=>D.people.find(x=>x.id===id),I=id=>D.items.find(x=>x.id===id);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function badge(i){const r=left(i),c={out:'--r',low:'--r',mid:'--o',ok:'--g'}[lvl(i)];return`<span class="b" style="--c:var(${c})">${r<=0?'Hors stock':r+' / '+i.total}</span>`}
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('on'),2600)}
+function ask(t,fn,lab='Confirmer'){$('mo').innerHTML=`<div class="c"><h3>${t}</h3><div class="f"><button class="s" onclick="cl()">Annuler</button><button id="ok">${lab}</button></div></div>`;$('mo').classList.add('on');$('ok').onclick=()=>{cl();fn()}}
+function cl(){$('mo').classList.remove('on')}
 async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-admin':PW},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return j}
 async function load(){try{D=await api('/api/data')}catch(x){toast('Serveur injoignable')}render()}
-async function act(fn,msg){try{await fn();if(msg)toast(msg);await load()}catch(x){toast(x.message)}}
-function go(s){S=s;sel=null;if(s==='home')PW='';load()}
-function render(){const v=$('v');
+async function act(fn,msg){try{await fn();if(msg)toast(msg)}catch(x){toast(x.message)}await load()}
+function go(s){S=s;sel=null;Q='';F='all';if(s==='home')PW='';render();load()}
+const fdate=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+function stats(){const n=D.items.length,o=D.items.filter(i=>left(i)<=0).length,lt=D.loans.filter(late).length;
+ return`<div class="stats"><div class="st"><span class="mu">Objets</span><b data-n="${n}">0</b></div><div class="st"><span class="mu">Empruntés</span><b data-n="${D.loans.length}" style="color:var(--ac)">0</b></div><div class="st"><span class="mu">Hors stock</span><b data-n="${o}" style="color:var(--r)">0</b></div><div class="st"><span class="mu">En retard</span><b data-n="${lt}" style="color:var(--o)">0</b></div></div>`}
+function loanRow(l,btn){const p=P(l.p),i=I(l.item),d=days(l);return`<div class="row${late(l)?' late':''}"><span>${btn==='adm'?`<b>${e(p?nm(p):'?')}</b> <span class="mu">${e(p?.classe)}</span><br>`:''}${e(i?.nom||'?')}<br><span class="mu">le ${e(l.d)} · ${d?d+' j':'aujourd’hui'}${late(l)?' · <span style="color:var(--r)">en retard</span>':''}</span></span><button class="${btn==='adm'?'s':''}" onclick="give('${l.id}')">${btn==='adm'?'Rendu':'Rendre'}</button></div>`}
+function itemList(user){const fl={all:'Tous',ok:'Dispo',low:'Faible',out:'Hors stock'};
+ const L=D.items.filter(i=>norm(i.nom).includes(norm(Q))&&(F==='all'||(F==='ok'?left(i)>0:F==='low'?['low','mid'].includes(lvl(i)):lvl(i)==='out')));
+ return`<input placeholder="Rechercher un objet…" value="${e(Q)}" oninput="Q=this.value;rl()" id="qi"><div class="chips" style="margin-top:10px">${Object.entries(fl).map(([k,v])=>`<button class="${F===k?'on':''}" onclick="F='${k}';render()">${v}</button>`).join('')}</div><div id="il">${L.map(i=>`<div class="row"><span>${e(i.nom)}<span class="bar"><i style="width:${Math.min(100,left(i)/i.total*100)}%;background:var(${{out:'--r',low:'--r',mid:'--o',ok:'--g'}[lvl(i)]})"></i></span></span><span>${badge(i)} ${user?`<button ${left(i)<=0?'disabled':''} onclick="take('${i.id}')">Prendre</button>`:''}</span></div>`).join('')||'<p class="mu">Aucun objet.</p>'}</div>`}
+function rl(){const c=document.activeElement?.id;render();if(c==='qi'){const x=$('qi');x.focus();x.setSelectionRange(99,99)}}
+function render(){_r();cu()}
+function cu(){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+function _r(){const v=$('v');
  $('hb').innerHTML=S==='home'?'':'<button class="gh" onclick="go(\'home\')">Quitter</button>';
- $('sub').textContent={home:'Bienvenue',ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:'Connexion magasinier',adm:'Espace magasinier'}[S];
- if(S==='home'){v.innerHTML=`<div class="home"><button class="big" onclick="go('ulog')"><b>Utilisateur</b><span class="mu">Connexion avec ton nom ou prénom pour emprunter ou rendre</span></button><button class="big" onclick="go('alog')"><b>Magasinier</b><span class="mu">Gestion du stock, des personnes et des emprunts</span></button></div>`;return}
- if(S==='ulog'){v.innerHTML=`<div class="c"><h3>Qui es-tu ?</h3><input id="q" placeholder="Tape ton nom ou prénom…" oninput="find()"><div id="res"></div></div>`;$('q').focus();return}
+ $('sub').textContent={home:new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:'Connexion magasinier',adm:'Espace magasinier'}[S];
+ if(S==='home'){v.innerHTML=`<div class="home"><button class="big" onclick="go('ulog')"><b>Utilisateur</b><span class="mu">Emprunter ou rendre du matériel avec ton nom ou prénom</span></button><button class="big" onclick="go('alog')"><b>Magasinier</b><span class="mu">Stock, emprunts, élèves et historique</span></button></div>${stats()}`;return}
+ if(S==='ulog'){const q=norm(Q.trim()),L=q?D.people.filter(p=>norm(nm(p)+' '+p.classe).includes(q)):[];
+  v.innerHTML=`<div class="c"><h3>Qui es-tu ?</h3><input id="qi" placeholder="Tape ton nom ou prénom…" value="${e(Q)}" oninput="Q=this.value;rl()">${L.map(p=>`<div class="row" style="cursor:pointer" onclick="sel='${p.id}';S='user';Q='';render()"><span class="who"><span class="av">${e(ini(p))}</span><span>${e(nm(p))}<br><span class="mu">${e(p.classe)} · ${D.loans.filter(l=>l.p===p.id).length} objet(s)</span></span></span><button>C’est moi</button></div>`).join('')||(q?'<p class="mu">Personne trouvée.</p>':'')}</div>`;if(!v._f){$('qi').focus()}return}
  if(S==='alog'){v.innerHTML=`<div class="c"><h3>Mot de passe magasinier</h3><div class="f"><input id="pw" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')alog()"><button onclick="alog()">Connexion</button></div></div>`;$('pw').focus();return}
- if(S==='user'){const p=D.people.find(x=>x.id===sel);if(!p)return go('home');const mine=D.loans.filter(l=>l.p===sel);
-  v.innerHTML=`<div class="c"><h3>${e(nm(p))} <span class="mu">· ${e(p.classe)}</span></h3><b>Ce que tu as :</b>${mine.length?mine.map(l=>{const i=D.items.find(x=>x.id===l.item);return`<div class="row"><span>${e(i?i.nom:'?')}<br><span class="mu">depuis le ${e(l.d)}</span></span><button onclick="give('${l.id}')">Rendre</button></div>`}).join(''):'<p class="mu">Rien en ce moment.</p>'}</div>
-  <div class="c"><h3>Prendre un objet</h3>${D.items.map(i=>`<div class="row"><span>${e(i.nom)}</span><span>${badge(i)} <button ${left(i)<=0?'disabled':''} onclick="take('${i.id}')">Prendre</button></span></div>`).join('')||'<p class="mu">Aucun objet.</p>'}</div>`;return}
- const tabs=[['stock','Stock'],['loans','Emprunts'],['people','Personnes'],['items','Objets'],['set','Réglages']];
- let h=`<div class="tabs">${tabs.map(([k,l])=>`<button class="${AT===k?'on':''}" onclick="AT='${k}';render()">${l}</button>`).join('')}</div><div class="c">`;
- if(AT==='stock')h+=`<h3>Stock</h3>`+(D.items.map(i=>`<div class="row"><span>${e(i.nom)}</span>${badge(i)}</div>`).join('')||'<p class="mu">Aucun objet.</p>');
- if(AT==='loans')h+=`<h3>Emprunts en cours</h3>`+(D.loans.map(l=>{const p=D.people.find(x=>x.id===l.p),i=D.items.find(x=>x.id===l.item);return`<div class="row"><span>${e(p?nm(p):'?')} <span class="mu">${e(p?p.classe:'')}</span><br>${e(i?i.nom:'?')} <span class="mu">· ${e(l.d)}</span></span><button class="s" onclick="give('${l.id}')">Rendu</button></div>`}).join('')||'<p class="mu">Aucun emprunt.</p>');
- if(AT==='people')h+=`<h3>Personnes</h3><div class="f"><input id="pn" placeholder="Prénom"><input id="nn" placeholder="Nom"><input id="cl" placeholder="Classe"><button onclick="addP()">Ajouter</button></div>`+D.people.map(p=>`<div class="row"><span>${e(nm(p))} <span class="mu">${e(p.classe)}</span></span><button class="x" onclick="delP('${p.id}')">Supprimer</button></div>`).join('');
- if(AT==='items')h+=`<h3>Objets / outils</h3><div class="f"><input id="on" placeholder="Nom de l’objet"><input id="oq" type="number" min="1" placeholder="Quantité"><button onclick="addI()">Ajouter</button></div>`+D.items.map(i=>`<div class="row"><span>${e(i.nom)} ${badge(i)}</span><span><button class="s" onclick="qty('${i.id}',1)">+</button> <button class="s" onclick="qty('${i.id}',-1)">−</button> <button class="x" onclick="delI('${i.id}')">✕</button></span></div>`).join('');
- if(AT==='set')h+=`<h3>Changer le mot de passe</h3><div class="f"><input id="np" type="password" placeholder="Nouveau mot de passe"><button onclick="setPw()">Enregistrer</button></div>`;
+ if(S==='user'){const p=P(sel);if(!p)return go('home');const mine=D.loans.filter(l=>l.p===sel);
+  v.innerHTML=`<div class="c"><div class="who"><span class="av" style="width:56px;height:56px;font-size:20px">${e(ini(p))}</span><div><b style="font-size:18px">${e(nm(p))}</b><br><span class="mu">${e(p.classe)}</span></div></div></div>
+  <div class="c"><h3>Ce que tu as <span class="mu">${mine.length}</span></h3>${mine.map(l=>loanRow(l)).join('')||'<p class="mu">Rien en ce moment.</p>'}</div>
+  <div class="c"><h3>Prendre un objet</h3>${itemList(1)}</div>`;return}
+ const tabs={stock:'Stock',loans:'Emprunts',hist:'Historique',eleves:'Élèves',profs:'Profs',items:'Objets',set:'Réglages'};
+ let h=stats()+`<div class="tabs">${Object.entries(tabs).map(([k,l])=>`<button class="${AT===k?'on':''}" onclick="AT='${k}';Q='';F='all';render()">${l}</button>`).join('')}</div><div class="c">`;
+ if(AT==='stock')h+=`<h3>Stock</h3>`+itemList(0);
+ if(AT==='loans'){const L=[...D.loans].sort((a,b)=>(a.t||0)-(b.t||0));h+=`<h3>Emprunts en cours <span class="mu">${L.length}</span></h3>`+(L.map(l=>loanRow(l,'adm')).join('')||'<p class="mu">Aucun emprunt.</p>')}
+ if(AT==='hist')h+=`<h3>Historique</h3>`+(D.log.map(x=>`<div class="row"><span>${e(x.m)}</span><span class="mu">${fdate(x.t)}</span></div>`).join('')||'<p class="mu">Aucune action.</p>');
+ if(AT==='eleves'||AT==='profs')h+=pe(AT==='profs'?'prof':'eleve');
+ if(AT==='items')h+=`<h3>Objets / outils</h3><div class="f"><input id="on" placeholder="Nom de l’objet"><input id="oq" type="number" min="1" placeholder="Quantité"><button onclick="addI()">Ajouter</button></div>`+D.items.map(i=>`<div class="row"><span>${e(i.nom)}<br>${badge(i)}</span><span><button class="s" onclick="qty('${i.id}',-1)">−</button> <button class="s" onclick="qty('${i.id}',1)">+</button> <button class="x" onclick="delI('${i.id}')">✕</button></span></div>`).join('');
+ if(AT==='set')h+=`<h3>Mot de passe</h3><div class="f"><input id="np" type="password" placeholder="Nouveau mot de passe"><button onclick="setPw()">Enregistrer</button></div><h3 style="margin-top:18px">Remise à zéro</h3><div class="f"><button class="x" onclick="ask('Vider l’historique ?',()=>act(()=>api('/api/reset','POST',{what:'log'}),'Historique vidé'))">Vider l’historique</button><button class="x" onclick="ask('Tout effacer ? Élèves, objets et emprunts seront supprimés.',()=>act(()=>api('/api/reset','POST',{what:'all'}),'Données effacées'),'Tout effacer')">Tout effacer</button></div>`;
  v.innerHTML=h+'</div>'}
-function find(){const q=$('q').value.trim().toLowerCase();$('res').innerHTML=q?D.people.filter(p=>(nm(p)+' '+p.nom).toLowerCase().includes(q)).map(p=>`<div class="row"><span>${e(nm(p))} <span class="mu">${e(p.classe)}</span></span><button onclick="sel='${p.id}';S='user';render()">C’est moi</button></div>`).join('')||'<p class="mu">Personne trouvée.</p>':''}
-async function alog(){const pw=$('pw').value;const r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';load()}else toast('Mot de passe incorrect')}
-const take=id=>act(()=>api('/api/take','POST',{p:sel,item:id}),'Objet pris : '+D.items.find(x=>x.id===id).nom);
-const give=id=>{const l=D.loans.find(x=>x.id===id),i=D.items.find(x=>x.id===l.item);act(()=>api('/api/return','POST',{id}),'Objet remis : '+(i?i.nom:''))};
-const addP=()=>act(()=>api('/api/people','POST',{prenom:$('pn').value,nom:$('nn').value,classe:$('cl').value}));
-const delP=id=>act(()=>api('/api/people/'+id,'DELETE'));
-const addI=()=>act(()=>api('/api/items','POST',{nom:$('on').value,total:$('oq').value}));
-const qty=(id,d)=>act(()=>api('/api/items/'+id,'PATCH',{delta:d}));
-const delI=id=>act(()=>api('/api/items/'+id,'DELETE'));
-const setPw=()=>{const n=$('np').value.trim();act(async()=>{await api('/api/password','POST',{pw:n});PW=n},'Mot de passe changé')};
+async function alog(){const pw=$('pw').value,r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';AT='stock';await load()}else{toast('Mot de passe incorrect');$('pw').value=''}}
+function take(id){const i=I(id);if(left(i)<=0)return;ask(`Prendre « ${e(i.nom)} » ?`,()=>act(()=>api('/api/take','POST',{p:sel,item:id}),'Tu as pris : '+i.nom),'Prendre')}
+function give(id){const l=D.loans.find(x=>x.id===id),i=I(l.item);ask(`Rendre « ${e(i?.nom||'objet')} » ?`,()=>act(()=>api('/api/return','POST',{id}),'Objet remis : '+(i?.nom||'')),'Rendre')}
+function addP(role){const p={role,prenom:$('pn').value.trim(),nom:$('nn').value.trim(),classe:$('cl').value.trim()};if(!p.prenom&&!p.nom)return toast('Nom ou prénom requis');act(()=>api('/api/people','POST',p),'Personne ajoutée')}
+function delP(id){const p=P(id);ask(`Supprimer ${e(nm(p))} ?`,()=>act(()=>api('/api/people/'+id,'DELETE')),'Supprimer')}
+function addI(){const n=$('on').value.trim();if(!n)return toast('Nom requis');act(()=>api('/api/items','POST',{nom:n,total:$('oq').value}),'Objet ajouté')}
+function qty(id,d){act(()=>api('/api/items/'+id,'PATCH',{delta:d}))}
+function delI(id){const i=I(id);if(D.loans.some(l=>l.item===id))return toast('Objet encore emprunté');ask(`Supprimer « ${e(i.nom)} » ?`,()=>act(()=>api('/api/items/'+id,'DELETE')),'Supprimer')}
+function setPw(){const n=$('np').value.trim();if(n.length<4)return toast('4 caractères minimum');act(async()=>{await api('/api/password','POST',{pw:n});PW=n},'Mot de passe changé')}
+let TH;try{TH=localStorage.getItem('th')}catch(x){}
+const eff=()=>TH||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+function ap(){document.documentElement.dataset.theme=eff();$('th').textContent=eff()==='dark'?'Mode clair':'Mode sombre'}
+function tgl(){TH=eff()==='dark'?'light':'dark';try{localStorage.setItem('th',TH)}catch(x){}ap()}
+ap();
+$('mo').onclick=ev=>{if(ev.target.id==='mo')cl()};
 load();
-</script></body></html>
 
+</script></body></html>
