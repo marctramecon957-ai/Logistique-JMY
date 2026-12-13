@@ -11,19 +11,20 @@ try { D = { ...D, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch {}
 const save = () => fs.writeFileSync(FILE, JSON.stringify(D, null, 2));
 
 const PW = () => D.pw || process.env.ADMIN_PASSWORD || '1234';
+const PWM = () => D.pwm || process.env.MAG_PASSWORD || '5678';
+const lvl = req => { const h = req.get('x-admin'); return h === PW() ? 2 : h === PWM() ? 1 : 0; };
 const uid = () => crypto.randomUUID().slice(0, 8);
 const txt = v => String(v ?? '').trim().slice(0, 60);
 const left = i => i.total - D.loans.filter(l => l.item === i.id).length;
 const nm = p => p ? `${p.prenom} ${p.nom}`.trim() : '?';
 const log = m => { D.log.unshift({ t: Date.now(), m }); D.log = D.log.slice(0, 150); };
-const isAdmin = req => req.get('x-admin') === PW();
-const admin = (req, res, next) => isAdmin(req) ? next() : res.status(401).json({ error: 'Mot de passe incorrect' });
+const admin = (req, res, next) => lvl(req) === 2 ? next() : res.status(401).json({ error: 'Mot de passe incorrect' });
 
 // Public
 app.get('/api/data', (req, res) => res.json({
-  people: D.people, items: D.items, loans: D.loans, log: isAdmin(req) ? D.log : []
+  people: D.people, items: D.items, loans: D.loans, log: lvl(req) >= 1 ? D.log : []
 }));
-app.post('/api/login', (req, res) => res.json({ ok: req.body.pw === PW() }));
+app.post('/api/login', (req, res) => res.json({ ok: req.body.pw === (req.body.role === 'prof' ? PW() : PWM()) }));
 
 app.post('/api/take', (req, res) => {
   const { p, item } = req.body, i = D.items.find(x => x.id === item), who = D.people.find(x => x.id === p);
@@ -76,7 +77,7 @@ app.delete('/api/items/:id', admin, (req, res) => {
 app.post('/api/password', admin, (req, res) => {
   const n = String(req.body.pw || '').trim();
   if (n.length < 4) return res.status(400).json({ error: '4 caractères minimum' });
-  D.pw = n; save(); res.json({ ok: true });
+  if (req.body.which === 'mag') D.pwm = n; else D.pw = n; save(); res.json({ ok: true });
 });
 app.post('/api/reset', admin, (req, res) => {
   if (req.body.what === 'all') { D.people = []; D.items = []; D.loans = []; }

@@ -49,11 +49,12 @@ input{width:100%;padding:12px 16px;border:1.5px solid var(--ln);border-radius:99
 #mo{position:fixed;inset:0;background:color-mix(in srgb,var(--tx) 45%,transparent);display:none;place-items:center;z-index:15;padding:16px}#mo.on{display:grid;animation:fade .2s}
 #mo .c{max-width:400px;width:100%;margin:0;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
 .na *{animation:none!important}
+.big:nth-child(3){background:var(--mu2);color:#25211b;transform:rotate(-.6deg)}
 </style></head><body>
 <header><div class="in"><div><h1>Magasin</h1><p id="sub"></p></div><div class="hr"><button class="s" id="th" onclick="tgl()"></button><span id="hb"></span></div></div></header>
 <main id="v"></main><div id="mo"></div><div id="toast"></div>
 <script>
-let D={people:[],items:[],loans:[],log:[]},S='home',sel=null,AT='stock',F='all',Q='',PW='';
+let D={people:[],items:[],loans:[],log:[]},S='home',sel=null,AT='stock',F='all',Q='',PW='',LR='mag',ROLE='';
 const $=id=>document.getElementById(id),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,9);
 const nm=p=>p.prenom+' '+p.nom,ini=p=>((p.prenom[0]||'')+(p.nom[0]||'')).toUpperCase();
 const left=i=>i.total-D.loans.filter(l=>l.item===i.id).length;
@@ -68,7 +69,7 @@ function cl(){$('mo').classList.remove('on')}
 async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-admin':PW},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return j}
 let LJ='';async function load(){try{const nd=await api('/api/data'),j=JSON.stringify(nd);if(j===LJ)return;LJ=j;D=nd}catch(x){toast('Serveur injoignable');return}render()}
 async function act(fn,msg){try{await fn();if(msg)toast(msg)}catch(x){toast(x.message)}await load()}
-function go(s){S=s;sel=null;Q='';F='all';if(s==='home')PW='';render();load()}
+function go(s){S=s;sel=null;Q='';F='all';if(s==='home'){PW='';ROLE=''}render();load()}
 const fdate=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 function stats(){const n=D.items.length,o=D.items.filter(i=>left(i)<=0).length,lt=D.loans.filter(late).length;
  return`<div class="stats"><div class="st"><span class="mu">Objets</span><b data-n="${n}">0</b></div><div class="st"><span class="mu">Empruntés</span><b data-n="${D.loans.length}" style="color:var(--ac)">0</b></div><div class="st"><span class="mu">Hors stock</span><b data-n="${o}" style="color:var(--r)">0</b></div><div class="st"><span class="mu">En retard</span><b data-n="${lt}" style="color:var(--o)">0</b></div></div>`}
@@ -81,28 +82,30 @@ let LK='';function render(){const k=S+'|'+AT+'|'+sel,same=k===LK;LK=k;$('v').cla
 function cu(same){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();if(same){el.textContent=n;return}(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
 function _r(){const v=$('v');
  $('hb').innerHTML=S==='home'?'':'<button class="gh" onclick="go(\'home\')">Quitter</button>';
- $('sub').textContent={home:new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:'Connexion magasinier',adm:'Espace magasinier'}[S];
- if(S==='home'){v.innerHTML=`<div class="home"><button class="big" onclick="go('ulog')"><b>Utilisateur</b><span class="mu">Emprunter ou rendre du matériel avec ton nom ou prénom</span></button><button class="big" onclick="go('alog')"><b>Magasinier</b><span class="mu">Stock, emprunts, élèves et historique</span></button></div>${stats()}`;return}
+ $('sub').textContent={home:new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:LR==='prof'?'Connexion professeur':'Connexion magasinier',adm:ROLE==='prof'?'Espace professeur':'Espace magasinier'}[S];
+ if(S==='home'){v.innerHTML=`<div class="home"><button class="big" onclick="go('ulog')"><b>Utilisateur</b><span class="mu">Emprunter ou rendre du matériel avec ton nom ou prénom</span></button><button class="big" onclick="LR='mag';go('alog')"><b>Magasinier</b><span class="mu">Stock, emprunts et historique</span></button><button class="big" onclick="LR='prof';go('alog')"><b>Professeur</b><span class="mu">Accès complet : élèves, profs, objets et réglages</span></button></div>${stats()}`;return}
  if(S==='ulog'){const q=norm(Q.trim()),L=q?D.people.filter(p=>norm(nm(p)+' '+p.classe).includes(q)):[];
   v.innerHTML=`<div class="c"><h3>Qui es-tu ?</h3><input id="qi" placeholder="Tape ton nom ou prénom…" value="${e(Q)}" oninput="Q=this.value;rl()">${L.map(p=>`<div class="row" style="cursor:pointer" onclick="sel='${p.id}';S='user';Q='';render()"><span class="who"><span class="av">${e(ini(p))}</span><span>${e(nm(p))}<br><span class="mu">${e(p.classe)} · ${D.loans.filter(l=>l.p===p.id).length} objet(s)</span></span></span><button>C’est moi</button></div>`).join('')||(q?'<p class="mu">Personne trouvée.</p>':'')}</div>`;if(!v._f){$('qi').focus()}return}
- if(S==='alog'){v.innerHTML=`<div class="c"><h3>Mot de passe magasinier</h3><div class="f"><input id="pw" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')alog()"><button onclick="alog()">Connexion</button></div></div>`;$('pw').focus();return}
+ if(S==='alog'){v.innerHTML=`<div class="c"><h3>${LR==='prof'?'Code professeur / admin':'Code magasinier'}</h3><div class="f"><input id="pw" type="password" placeholder="Mot de passe" onkeydown="if(event.key==='Enter')alog()"><button onclick="alog()">Connexion</button></div></div>`;$('pw').focus();return}
  if(S==='user'){const p=P(sel);if(!p)return go('home');const mine=D.loans.filter(l=>l.p===sel);
   v.innerHTML=`<div class="c"><div class="who"><span class="av" style="width:56px;height:56px;font-size:20px">${e(ini(p))}</span><div><b style="font-size:18px">${e(nm(p))}</b><br><span class="mu">${e(p.classe)}</span></div></div></div>
   <div class="c"><h3>Ce que tu as <span class="mu">${mine.length}</span></h3>${mine.map(l=>loanRow(l)).join('')||'<p class="mu">Rien en ce moment.</p>'}</div>
   <div class="c"><h3>Prendre un objet</h3>${itemList(1)}</div>`;return}
  const tabs={stock:'Stock',loans:'Emprunts',hist:'Historique',eleves:'Élèves',profs:'Profs',items:'Objets',set:'Réglages'};
+ if(ROLE!=='prof')['eleves','profs','items','set'].forEach(k=>delete tabs[k]);
+ if(!tabs[AT])AT='stock';
  let h=stats()+`<div class="tabs">${Object.entries(tabs).map(([k,l])=>`<button class="${AT===k?'on':''}" onclick="AT='${k}';Q='';F='all';render()">${l}</button>`).join('')}</div><div class="c">`;
  if(AT==='stock')h+=`<h3>Stock</h3>`+itemList(0);
  if(AT==='loans'){const L=[...D.loans].sort((a,b)=>(a.t||0)-(b.t||0));h+=`<h3>Emprunts en cours <span class="mu">${L.length}</span></h3>`+(L.map(l=>loanRow(l,'adm')).join('')||'<p class="mu">Aucun emprunt.</p>')}
  if(AT==='hist')h+=`<h3>Historique</h3>`+(D.log.map(x=>`<div class="row"><span>${e(x.m)}</span><span class="mu">${fdate(x.t)}</span></div>`).join('')||'<p class="mu">Aucune action.</p>');
  if(AT==='eleves'||AT==='profs')h+=pe(AT==='profs'?'prof':'eleve');
  if(AT==='items')h+=`<h3>Objets / outils</h3><div class="f"><input id="on" placeholder="Nom de l’objet"><input id="oq" type="number" min="1" placeholder="Quantité"><button onclick="addI()">Ajouter</button></div>`+D.items.map(i=>`<div class="row"><span>${e(i.nom)}<br>${badge(i)}</span><span><button class="s" onclick="qty('${i.id}',-1)">−</button> <button class="s" onclick="qty('${i.id}',1)">+</button> <button class="x" onclick="delI('${i.id}')">✕</button></span></div>`).join('');
- if(AT==='set')h+=`<h3>Mot de passe</h3><div class="f"><input id="np" type="password" placeholder="Nouveau mot de passe"><button onclick="setPw()">Enregistrer</button></div><h3 style="margin-top:18px">Remise à zéro</h3><div class="f"><button class="x" onclick="ask('Vider l’historique ?',()=>act(()=>api('/api/reset','POST',{what:'log'}),'Historique vidé'))">Vider l’historique</button><button class="x" onclick="ask('Tout effacer ? Élèves, objets et emprunts seront supprimés.',()=>act(()=>api('/api/reset','POST',{what:'all'}),'Données effacées'),'Tout effacer')">Tout effacer</button></div>`;
+ if(AT==='set')h+=`<h3>Code professeur / admin</h3><div class="f"><input id="np" type="password" placeholder="Nouveau code"><button onclick="setPw('prof')">Enregistrer</button></div><h3 style="margin-top:18px">Code magasinier</h3><div class="f"><input id="npm" type="password" placeholder="Nouveau code"><button onclick="setPw('mag')">Enregistrer</button></div><h3 style="margin-top:18px">Remise à zéro</h3><div class="f"><button class="x" onclick="ask('Vider l’historique ?',()=>act(()=>api('/api/reset','POST',{what:'log'}),'Historique vidé'))">Vider l’historique</button><button class="x" onclick="ask('Tout effacer ? Élèves, objets et emprunts seront supprimés.',()=>act(()=>api('/api/reset','POST',{what:'all'}),'Données effacées'),'Tout effacer')">Tout effacer</button></div>`;
  v.innerHTML=h+'</div>'}
 function pe(role){const pr=role==='prof',all=D.people.filter(p=>(p.role||'eleve')===role),g={};
  all.filter(p=>norm(nm(p)+p.classe).includes(norm(Q))).forEach(p=>(g[pr?'Équipe pédagogique':p.classe||'Sans classe']??=[]).push(p));
  return`<h3>${pr?'Professeurs':'Élèves'} <span class="mu">${all.length}</span></h3><div class="f"><input id="pn" placeholder="Prénom"><input id="nn" placeholder="Nom"><input id="cl" placeholder="${pr?'Matière (facultatif)':'Classe'}" ${pr?'':'list="cls"'}><button onclick="addP('${role}')">Ajouter</button></div><datalist id="cls">${[...new Set(all.map(p=>p.classe))].map(c=>`<option value="${e(c)}">`).join('')}</datalist><input id="qi" placeholder="Rechercher…" value="${e(Q)}" oninput="Q=this.value;rl()">`+(Object.keys(g).sort().map(c=>`<div class="cls">${e(c)} · ${g[c].length}</div>`+g[c].sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>`<div class="row"><span class="who"><span class="av">${e(ini(p))}</span><span>${e(nm(p))}${pr&&p.classe?`<br><span class="mu">${e(p.classe)}</span>`:''}</span></span><button class="x" onclick="delP('${p.id}')">Supprimer</button></div>`).join('')).join('')||`<p class="mu">${pr?'Aucun professeur.':'Aucun élève.'}</p>`)}
-async function alog(){const pw=$('pw').value,r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';AT='stock';render();await load()}else{toast('Mot de passe incorrect');$('pw').value=''}}
+async function alog(){const pw=$('pw').value,r=await api('/api/login','POST',{pw,role:LR}).catch(()=>({}));if(r.ok){PW=pw;ROLE=LR;S='adm';AT='stock';render();await load()}else{toast('Mot de passe incorrect');$('pw').value=''}}
 function take(id){const i=I(id);if(left(i)<=0)return;ask(`Prendre « ${e(i.nom)} » ?`,()=>act(()=>api('/api/take','POST',{p:sel,item:id}),'Tu as pris : '+i.nom),'Prendre')}
 function give(id){const l=D.loans.find(x=>x.id===id),i=I(l.item);ask(`Rendre « ${e(i?.nom||'objet')} » ?`,()=>act(()=>api('/api/return','POST',{id}),'Objet remis : '+(i?.nom||'')),'Rendre')}
 function addP(role){const p={role,prenom:$('pn').value.trim(),nom:$('nn').value.trim(),classe:$('cl').value.trim()};if(!p.prenom&&!p.nom)return toast('Nom ou prénom requis');act(()=>api('/api/people','POST',p),'Personne ajoutée')}
@@ -110,7 +113,7 @@ function delP(id){const p=P(id);ask(`Supprimer ${e(nm(p))} ?`,()=>act(()=>api('/
 function addI(){const n=$('on').value.trim();if(!n)return toast('Nom requis');act(()=>api('/api/items','POST',{nom:n,total:$('oq').value}),'Objet ajouté')}
 function qty(id,d){act(()=>api('/api/items/'+id,'PATCH',{delta:d}))}
 function delI(id){const i=I(id);if(D.loans.some(l=>l.item===id))return toast('Objet encore emprunté');ask(`Supprimer « ${e(i.nom)} » ?`,()=>act(()=>api('/api/items/'+id,'DELETE')),'Supprimer')}
-function setPw(){const n=$('np').value.trim();if(n.length<4)return toast('4 caractères minimum');act(async()=>{await api('/api/password','POST',{pw:n});PW=n},'Mot de passe changé')}
+function setPw(w){const n=$(w==='mag'?'npm':'np').value.trim();if(n.length<4)return toast('4 caractères minimum');act(async()=>{await api('/api/password','POST',{pw:n,which:w});if(w!=='mag')PW=n},'Code changé')}
 let TH;try{TH=localStorage.getItem('th')}catch(x){}
 const eff=()=>TH||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 function ap(){document.documentElement.dataset.theme=eff();$('th').textContent=eff()==='dark'?'Mode clair':'Mode sombre'}
