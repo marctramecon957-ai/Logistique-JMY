@@ -48,6 +48,7 @@ input{width:100%;padding:12px 16px;border:1.5px solid var(--ln);border-radius:99
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px) rotate(-1deg);background:var(--mu2);color:#25211b;border:1.5px solid var(--ln);box-shadow:4px 4px 0 var(--ln);padding:12px 22px;border-radius:99px;font-weight:700;opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:20}#toast.on{opacity:1;transform:translateX(-50%) rotate(-1deg)}
 #mo{position:fixed;inset:0;background:color-mix(in srgb,var(--tx) 45%,transparent);display:none;place-items:center;z-index:15;padding:16px}#mo.on{display:grid;animation:fade .2s}
 #mo .c{max-width:400px;width:100%;margin:0;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+.na *{animation:none!important}
 </style></head><body>
 <header><div class="in"><div><h1>Magasin</h1><p id="sub"></p></div><div class="hr"><button class="s" id="th" onclick="tgl()"></button><span id="hb"></span></div></div></header>
 <main id="v"></main><div id="mo"></div><div id="toast"></div>
@@ -65,7 +66,7 @@ function toast(t){const x=$('toast');x.textContent=t;x.classList.add('on');clear
 function ask(t,fn,lab='Confirmer'){$('mo').innerHTML=`<div class="c"><h3>${t}</h3><div class="f"><button class="s" onclick="cl()">Annuler</button><button id="ok">${lab}</button></div></div>`;$('mo').classList.add('on');$('ok').onclick=()=>{cl();fn()}}
 function cl(){$('mo').classList.remove('on')}
 async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json','x-admin':PW},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return j}
-async function load(){try{D=await api('/api/data')}catch(x){toast('Serveur injoignable')}render()}
+let LJ='';async function load(){try{const nd=await api('/api/data'),j=JSON.stringify(nd);if(j===LJ)return;LJ=j;D=nd}catch(x){toast('Serveur injoignable');return}render()}
 async function act(fn,msg){try{await fn();if(msg)toast(msg)}catch(x){toast(x.message)}await load()}
 function go(s){S=s;sel=null;Q='';F='all';if(s==='home')PW='';render();load()}
 const fdate=t=>new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -76,8 +77,8 @@ function itemList(user){const fl={all:'Tous',ok:'Dispo',low:'Faible',out:'Hors s
  const L=D.items.filter(i=>norm(i.nom).includes(norm(Q))&&(F==='all'||(F==='ok'?left(i)>0:F==='low'?['low','mid'].includes(lvl(i)):lvl(i)==='out')));
  return`<input placeholder="Rechercher un objet…" value="${e(Q)}" oninput="Q=this.value;rl()" id="qi"><div class="chips" style="margin-top:10px">${Object.entries(fl).map(([k,v])=>`<button class="${F===k?'on':''}" onclick="F='${k}';render()">${v}</button>`).join('')}</div><div id="il">${L.map(i=>`<div class="row"><span>${e(i.nom)}<span class="bar"><i style="width:${Math.min(100,left(i)/i.total*100)}%;background:var(${{out:'--r',low:'--r',mid:'--o',ok:'--g'}[lvl(i)]})"></i></span></span><span>${badge(i)} ${user?`<button ${left(i)<=0?'disabled':''} onclick="take('${i.id}')">Prendre</button>`:''}</span></div>`).join('')||'<p class="mu">Aucun objet.</p>'}</div>`}
 function rl(){const c=document.activeElement?.id;render();if(c==='qi'){const x=$('qi');x.focus();x.setSelectionRange(99,99)}}
-function render(){_r();cu()}
-function cu(){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+let LK='';function render(){const k=S+'|'+AT+'|'+sel,same=k===LK;LK=k;$('v').classList.toggle('na',same);_r();cu(same)}
+function cu(same){document.querySelectorAll("[data-n]").forEach(el=>{const n=+el.dataset.n,t0=performance.now();if(same){el.textContent=n;return}(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
 function _r(){const v=$('v');
  $('hb').innerHTML=S==='home'?'':'<button class="gh" onclick="go(\'home\')">Quitter</button>';
  $('sub').textContent={home:new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),ulog:'Connexion utilisateur',user:'Espace utilisateur',alog:'Connexion magasinier',adm:'Espace magasinier'}[S];
@@ -98,7 +99,10 @@ function _r(){const v=$('v');
  if(AT==='items')h+=`<h3>Objets / outils</h3><div class="f"><input id="on" placeholder="Nom de l’objet"><input id="oq" type="number" min="1" placeholder="Quantité"><button onclick="addI()">Ajouter</button></div>`+D.items.map(i=>`<div class="row"><span>${e(i.nom)}<br>${badge(i)}</span><span><button class="s" onclick="qty('${i.id}',-1)">−</button> <button class="s" onclick="qty('${i.id}',1)">+</button> <button class="x" onclick="delI('${i.id}')">✕</button></span></div>`).join('');
  if(AT==='set')h+=`<h3>Mot de passe</h3><div class="f"><input id="np" type="password" placeholder="Nouveau mot de passe"><button onclick="setPw()">Enregistrer</button></div><h3 style="margin-top:18px">Remise à zéro</h3><div class="f"><button class="x" onclick="ask('Vider l’historique ?',()=>act(()=>api('/api/reset','POST',{what:'log'}),'Historique vidé'))">Vider l’historique</button><button class="x" onclick="ask('Tout effacer ? Élèves, objets et emprunts seront supprimés.',()=>act(()=>api('/api/reset','POST',{what:'all'}),'Données effacées'),'Tout effacer')">Tout effacer</button></div>`;
  v.innerHTML=h+'</div>'}
-async function alog(){const pw=$('pw').value,r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';AT='stock';await load()}else{toast('Mot de passe incorrect');$('pw').value=''}}
+function pe(role){const pr=role==='prof',all=D.people.filter(p=>(p.role||'eleve')===role),g={};
+ all.filter(p=>norm(nm(p)+p.classe).includes(norm(Q))).forEach(p=>(g[pr?'Équipe pédagogique':p.classe||'Sans classe']??=[]).push(p));
+ return`<h3>${pr?'Professeurs':'Élèves'} <span class="mu">${all.length}</span></h3><div class="f"><input id="pn" placeholder="Prénom"><input id="nn" placeholder="Nom"><input id="cl" placeholder="${pr?'Matière (facultatif)':'Classe'}" ${pr?'':'list="cls"'}><button onclick="addP('${role}')">Ajouter</button></div><datalist id="cls">${[...new Set(all.map(p=>p.classe))].map(c=>`<option value="${e(c)}">`).join('')}</datalist><input id="qi" placeholder="Rechercher…" value="${e(Q)}" oninput="Q=this.value;rl()">`+(Object.keys(g).sort().map(c=>`<div class="cls">${e(c)} · ${g[c].length}</div>`+g[c].sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>`<div class="row"><span class="who"><span class="av">${e(ini(p))}</span><span>${e(nm(p))}${pr&&p.classe?`<br><span class="mu">${e(p.classe)}</span>`:''}</span></span><button class="x" onclick="delP('${p.id}')">Supprimer</button></div>`).join('')).join('')||`<p class="mu">${pr?'Aucun professeur.':'Aucun élève.'}</p>`)}
+async function alog(){const pw=$('pw').value,r=await api('/api/login','POST',{pw}).catch(()=>({}));if(r.ok){PW=pw;S='adm';AT='stock';render();await load()}else{toast('Mot de passe incorrect');$('pw').value=''}}
 function take(id){const i=I(id);if(left(i)<=0)return;ask(`Prendre « ${e(i.nom)} » ?`,()=>act(()=>api('/api/take','POST',{p:sel,item:id}),'Tu as pris : '+i.nom),'Prendre')}
 function give(id){const l=D.loans.find(x=>x.id===id),i=I(l.item);ask(`Rendre « ${e(i?.nom||'objet')} » ?`,()=>act(()=>api('/api/return','POST',{id}),'Objet remis : '+(i?.nom||'')),'Rendre')}
 function addP(role){const p={role,prenom:$('pn').value.trim(),nom:$('nn').value.trim(),classe:$('cl').value.trim()};if(!p.prenom&&!p.nom)return toast('Nom ou prénom requis');act(()=>api('/api/people','POST',p),'Personne ajoutée')}
